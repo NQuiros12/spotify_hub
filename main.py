@@ -32,4 +32,4 @@ def main(track_name: str):
     print(f"YT 🗣️: {video_url}")
     print(f"Spotify 🗣️: {spotify_url}")
 if __name__ == "__main__":
-    main("Killing time - Magdalena Bay")
+    main("Bad Bunny DTMF")
