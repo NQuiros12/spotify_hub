@@ -1,5 +1,6 @@
 from services.spotify.spotify_wrapper import SpotifyWrapper
-from services.youtube.youtube_wrapper import YouTubeWrapper, ytmusic
+from services.youtube.youtube_wrapper import ytmusic
+from objects.responses import Result
 import os
 from dotenv import load_dotenv
 load_dotenv()
@@ -13,6 +14,7 @@ def get_urls_by_name(track_name: str):
     Given a track name, search for it on Spotify and YouTube and return their URLs.
     """
     spotify_results = spotify_handler.search_tracks(query=track_name, limit=1) #TODO IMPLEMENT THIS FOR THE URL OF THE SONG
+    
     if spotify_results['tracks']['items']:
         track = spotify_results['tracks']['items'][0]
         artist_name = track['artists'][0]['name']
@@ -40,12 +42,11 @@ def get_urls_by_spotify_url(spotify_url: str):
 
     track = spotify_handler.get_track(track_id)
     if track:
-        artist_name = track['artists'][0]['name']
-        track_title = track['name']
-        search_query = f"{artist_name} {track_title} official music video"
+        search_query = f"{track.artist_name} {track.song_name} official music video"
         youtube_results = ytmusic.search(query=search_query)
         if youtube_results:
             video_id = youtube_results[0]['videoId']
             video_url = f"https://music.youtube.com/watch?v={video_id}"
-            return spotify_url, video_url
+            track.youtube_url = video_url
+            return Result.model_construct(**track.model_dump())
     return None, None
