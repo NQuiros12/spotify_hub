@@ -103,4 +103,7 @@ def construct_response(data: Dict) -> ResponseURL:
     # YouTube URL will be fetched separately, so we set it as an empty string here
     youtube_url = ''
     artist_name = data.get('artists', [{}])[0].get('name', '')
-    return ResponseURL(spotify_url=spotify_url, youtube_url=youtube_url, song_name=song_name, artist_name=artist_name)
+    # Get the largest album image (usually the first one)
+    images = data.get('album', {}).get('images', [])
+    image_url = images[0]['url'] if images else ''
+    return ResponseURL(spotify_url=spotify_url, youtube_url=youtube_url, song_name=song_name, artist_name=artist_name, image_url=image_url)

@@ -6,6 +6,7 @@ class ResponseURL(BaseModel):
     youtube_url: str = Field()
     song_name: str = Field()
     artist_name: str = Field()
+    image_url: str = Field(default='')
 
 class Result(ResponseURL):
     date_requested: str = Field(...)
