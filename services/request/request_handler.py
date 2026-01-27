@@ -22,14 +22,16 @@ def get_urls_by_name(track_name: str):
         search_query = f"{artist_name} {track_title} official music video"
         #I also want the URL for sharing the song on spotify
         spotify_url = track['external_urls']['spotify']
-
+        # Get album artwork
+        images = track.get('album', {}).get('images', [])
+        image_url = images[0]['url'] if images else ''
 
         youtube_results = ytmusic.search(query=search_query)
         if youtube_results[0]:
             video_id = youtube_results[0]['videoId']
             video_url = f"https://music.youtube.com/watch?v={video_id}"
-        return spotify_url, video_url
-    return None, None
+        return spotify_url, video_url, image_url
+    return None, None, None
 def get_urls_by_spotify_url(spotify_url: str):
     """
     Given a Spotify track URL, extract the track ID, search for it on Spotify to get the artist and title,
@@ -38,7 +40,7 @@ def get_urls_by_spotify_url(spotify_url: str):
     try:
         track_id = spotify_url.split("track/")[1].split("?")[0]
     except IndexError:
-        return None, None
+        return None
 
     track = spotify_handler.get_track(track_id)
     if track:
