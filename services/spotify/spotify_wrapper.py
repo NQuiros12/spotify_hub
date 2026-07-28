@@ -49,8 +49,7 @@ class SpotifyWrapper:
 
         response = requests.get(url, headers=self._get_headers(), params=params)
         response.raise_for_status()
-        response_model = ResponseURL(response)
-        return response_model
+        return response.json()
 
     def get_track(self, track_id: str) -> Dict:
         """Get track information by ID"""
