@@ -1,6 +1,6 @@
 from services.spotify.spotify_wrapper import SpotifyWrapper
 from services.youtube.youtube_wrapper import ytmusic
-from objects.responses import Result
+from objects.responses import ResponseURL, Result
 import os
 from dotenv import load_dotenv
 load_dotenv()
@@ -9,29 +9,31 @@ SPOTIFY_CLIENT = os.environ["SPOTIFY_CLIENT"]
 SPOTIFY_SECRET = os.environ["SPOTIFY_SECRET"]
 
 spotify_handler = SpotifyWrapper(client_id=SPOTIFY_CLIENT, client_secret=SPOTIFY_SECRET)
-def get_urls_by_name(track_name: str):
-    """
-    Given a track name, search for it on Spotify and YouTube and return their URLs.
-    """
-    spotify_results = spotify_handler.search_tracks(query=track_name, limit=1) #TODO IMPLEMENT THIS FOR THE URL OF THE SONG
-    
+def get_urls_by_name(track_name: str) -> ResponseURL | None:
+    spotify_results = spotify_handler.search_tracks(query=track_name, limit=1)
+
     if spotify_results['tracks']['items']:
         track = spotify_results['tracks']['items'][0]
         artist_name = track['artists'][0]['name']
         track_title = track['name']
         search_query = f"{artist_name} {track_title} official music video"
-        #I also want the URL for sharing the song on spotify
         spotify_url = track['external_urls']['spotify']
-        # Get album artwork
         images = track.get('album', {}).get('images', [])
         image_url = images[0]['url'] if images else ''
 
         youtube_results = ytmusic.search(query=search_query)
+        video_url = ""
         if youtube_results[0]:
             video_id = youtube_results[0]['videoId']
             video_url = f"https://music.youtube.com/watch?v={video_id}"
-        return spotify_url, video_url, image_url
-    return None, None, None
+        return ResponseURL(
+            spotify_url=spotify_url,
+            youtube_url=video_url,
+            song_name=track_title,
+            artist_name=artist_name,
+            image_url=image_url,
+        )
+    return None
 def get_urls_by_spotify_url(spotify_url: str):
     """
     Given a Spotify track URL, extract the track ID, search for it on Spotify to get the artist and title,
@@ -51,4 +53,4 @@ def get_urls_by_spotify_url(spotify_url: str):
             video_url = f"https://music.youtube.com/watch?v={video_id}"
             track.youtube_url = video_url
             return Result.model_construct(**track.model_dump())
-    return None, None
+    return None
