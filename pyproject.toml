@@ -5,6 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "spotify-hub"
 version = "0.1.0"
+readme = "README.md"
 requires-python = ">=3.10"
 dependencies = [
     "requests",
@@ -23,4 +24,6 @@ spotify-hub = "main:app"
 
 [tool.setuptools]
 py-modules = ["main"]
-packages = ["services", "objects"]
+
+[tool.setuptools.packages.find]
+include = ["services*", "objects*"]
