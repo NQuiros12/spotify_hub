@@ -1,0 +1,12 @@
+services:
+  spotify-hub:
+    build: .
+    image: spotify-hub:latest
+    env_file:
+      - .env
+    entrypoint: ["python", "main.py"]
+    # To run a command with compose:
+    # docker compose run --rm spotify-hub name "Never Gonna Give You Up"
+    # or override 'command' below to run by default
+    # command: ["name", "Never Gonna Give You Up"]
+    restart: "no"
