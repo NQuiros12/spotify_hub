@@ -3,6 +3,7 @@ from services.request.request_handler import (
     get_urls_by_spotify_url,
     get_urls_by_current_track,
 )
+from services.clipboard import copy_to_clipboard
 from objects.responses import ResponseURL
 from typer import Typer
 import typer
@@ -10,13 +11,22 @@ import typer
 app = Typer()
 
 
-def _print_track(result: ResponseURL, show_image: bool = False) -> None:
-    print(f"Spotify URL:   {result.spotify_url}")
-    print(f"YouTube URL:   {result.youtube_url}")
-    print(f"Song:          {result.song_name}")
-    print(f"Artist:        {result.artist_name}")
+def _format_track(result: ResponseURL, show_image: bool = False) -> str:
+    lines = [
+        f"Spotify URL:   {result.spotify_url}",
+        f"YouTube URL:   {result.youtube_url}",
+        f"Song:          {result.song_name}",
+        f"Artist:        {result.artist_name}",
+    ]
     if show_image and result.image_url:
-        print(f"Album Artwork: {result.image_url}")
+        lines.append(f"Album Artwork: {result.image_url}")
+    return "\n".join(lines)
+
+
+def _print_track(result: ResponseURL, show_image: bool = False) -> None:
+    output = _format_track(result, show_image)
+    print(output)
+    copy_to_clipboard(output)
 
 
 @app.callback(invoke_without_command=True)
